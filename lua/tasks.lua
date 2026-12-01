@@ -119,10 +119,12 @@ local function parse_task_file(file)
 end
 
 ---@return {id: string, title: string, status: string, file: string, extra:string[]}[]|nil
----@param cwd string
 ---@param show_closed boolean
-local function get_table(cwd, show_closed)
-    local task_dir = vim.fs.joinpath(cwd, ".tasks")
+local function get_table(show_closed)
+    local task_dir = find_path()
+    if task_dir == nil then
+        return nil
+    end
     if vim.fn.isdirectory(task_dir) == 1 then
         local files = vim.fs.find(function(name)
             return name:match('.*%.md$')
@@ -181,7 +183,7 @@ function M.setup(opts)
         end
         local path = vim.fs.dirname(f)
         local new = vim.fs.joinpath(path, "TODO.md");
-        local t = get_table(cwdfn(), true)
+        local t = get_table(true)
         if t == nil then
             return
         end
@@ -218,7 +220,7 @@ function M.setup(opts)
         if arg == "show_closed" then
             show_closed = true
         end
-        local t = get_table(cwdfn(), show_closed)
+        local t = get_table(show_closed)
         if t == nil then
             print("Task dir not found")
             return
