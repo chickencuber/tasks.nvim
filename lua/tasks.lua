@@ -77,15 +77,23 @@ end
 
 ---@return string|nil
 local function find_path()
-    local root = vim.loop.os_uname().version:match("^Windows") and "C:\\" or "/"
     local dir = vim.fn.expand("%:p:h")
-    while dir ~= root do
+
+    while true do
         local t = vim.fs.joinpath(dir, ".tasks")
+
         if vim.fn.isdirectory(t) == 1 then
-            return t;
+            return t
         end
-        dir = vim.fs.dirname(dir)
+
+        local parent = vim.fs.dirname(dir)
+        if parent == dir then
+            break
+        end
+
+        dir = parent
     end
+
     return nil
 end
 
